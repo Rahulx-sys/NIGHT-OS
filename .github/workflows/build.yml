@@ -1,0 +1,35 @@
+
+name: Build NIGHT-OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential nasm binutils make grub-common grub-pc-bin xorriso mtools unzip
+
+      - name: Extract source
+        run: |
+          unzip NIGHT-OS-0.1.1-phone-cloud-build.zip
+
+      - name: Build ISO
+        run: |
+          cd NIGHT-OS
+          make clean
+          make
+          make check
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: NIGHT-OS-ISO
+          path: NIGHT-OS/build/nightos.iso
